@@ -1,0 +1,73 @@
+# TFTP (Trivial File Transfer Protocol) Implementation
+
+## 📌 Overview
+This project implements a simplified TFTP client and server using UDP sockets in C. TFTP is a lightweight protocol used for transferring files in constrained environments (e.g., network boot). The implementation demonstrates UDP programming, packet handling, timeout and retransmission logic, and basic error handling.
+
+---
+
+## 🎯 Motivation
+TFTP is foundational for low-overhead file distribution (e.g., firmware or PXE boot workflows). Building a TFTP implementation provides hands-on experience with **UDP socket programming**, packet sequencing, and reliability mechanisms on top of an unreliable transport.
+
+---
+
+## ⚙️ Features
+- Basic TFTP server to serve files from a directory
+- TFTP client to GET and PUT files using UDP
+- Implements core TFTP opcodes: RRQ, WRQ, DATA, ACK, ERROR
+- Handles retransmission on timeouts and basic error codes
+- Simple command-line client interface
+
+---
+
+## 🛠️ Technologies Used
+- **Programming Language:** C
+- **Platform:** Linux
+- **Concepts & APIs:** UDP sockets (`sendto`/`recvfrom`), `select()` for timeouts, packet framing, file I/O
+
+---
+
+## 📐 Protocol Flow (Simplified)
+Client Server
+|-- RRQ (read request) -->|
+|<-- DATA (block 1) -----|
+|-- ACK (block 1) ------>|
+|<-- DATA (block 2) -----|
+|-- ACK (block 2) ------>|
+...
+|<-- DATA (final block) -|
+|-- ACK (final block) -->|
+
+---
+
+## 🚀 How It Works
+1. **Client Request:** Client sends RRQ (read) or WRQ (write) packet to server UDP port.  
+2. **Server Response:** Server opens the requested file and responds with DATA packets (or ACKs during write).  
+3. **Reliability:** Client/server use block numbering and ACK packets. If no ACK is received within a timeout, the sender retransmits the previous packet.  
+4. **Termination:** Transfer completes when a DATA packet smaller than the maximum payload (e.g., <512 bytes) is transmitted and acknowledged.
+
+---
+
+## 📊 Example Client Usage
+Download a file from server
+$ ./tftp_client 192.168.1.10 GET test.bin
+Requesting 'test.bin' from 192.168.1.10...
+Received block 1 (512 bytes)
+Received block 2 (312 bytes)
+Transfer complete. Saved as test.bin (824 bytes)
+
+Upload a file to server
+$ ./tftp_client 192.168.1.10 PUT firmware.hex
+Sending 'firmware.hex' to 192.168.1.10...
+Block 1 ACK received
+Block 2 ACK received
+Upload complete.
+
+---
+
+## 🔑 Future Enhancements
+- Implement security checks and access control (directory restrictions)
+- Support option negotiation (TFTP options extension – blocksize, timeout)
+- Add multi-threaded server handling to serve multiple clients concurrently
+- Integrate logging and statistics for transfer performance analysis
+
+---
